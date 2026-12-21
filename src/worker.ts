@@ -879,7 +879,9 @@ export default function activate(orca: OrcaWorkerApi): void {
       orca.log('island is off: no helper')
       return
     }
-    if (kind === 'off' || process.platform !== 'darwin') {
+    // Windows uses the PowerShell+WPF pill helper; Linux keeps the status-bar/notifications fallback.
+    if (process.platform === 'win32' && kind !== 'off') kind = 'ps'
+    if (kind === 'off' || (process.platform !== 'darwin' && kind !== 'ps')) {
       orca.log(`helper disabled (kind=${kind}, platform=${process.platform}): L1 + L3 only`)
       return
     }
