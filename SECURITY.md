@@ -77,6 +77,11 @@ The helper:
 
 Without the Xcode command-line tools a reduced JXA version (`helper/island.jxa.js`) runs instead.
 
+On Windows the pill is drawn by `helper/island.ps1`, a PowerShell script that uses the WPF UI framework built into Windows. The plugin starts it as
+`powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File helper/island.ps1`: the policy flag only lets this one script in the plugin folder run, and changes no system setting.
+Nothing is compiled or downloaded. It talks to the plugin over stdin and stdout in the same way, opens no network connections, never captures the screen,
+and brings Orca's window to the front when you click the pill.
+
 ## No tracking
 
 The plugin makes no network requests and collects no analytics.

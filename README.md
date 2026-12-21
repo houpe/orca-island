@@ -2,7 +2,7 @@
 
 Island for Orca 是 [Orca](https://orca.dev) 的 macOS 插件。它在屏幕顶部显示一个刘海式的小岛：哪个 agent 在等你、哪个完成了、哪个失败了，一眼就能看到，并且能直接跳过去。
 
-Windows 和 Linux 上也能安装运行：提供状态栏摘要、系统通知、跳转和会话重命名；原生小岛界面目前仅 macOS 支持。
+Windows 上也能安装运行：插件用自带的 PowerShell 小程序在屏幕顶部画一个胶囊，另有状态栏摘要、系统通知、跳转和会话重命名。Linux 上只有后面这几样。完整的小岛界面（列表、预览、直接回答）目前仅 macOS 支持。
 
 社区插件，不是 Orca 团队制作，也未经其认可。界面目前只有中文；封面图与语言无关。
 
@@ -176,12 +176,14 @@ Orca 会列出插件需要的权限（见 [SECURITY.md](SECURITY.md)），由你
 
 **macOS 14+：全部功能。** 小岛（从刘海展开，或顶部的小药丸）、列表、预览、直接回答和快捷键。编译小程序需要 Xcode 命令行工具；没有时只有药丸（JXA）。
 
-**Windows 和 Linux：没有小岛。** 插件能安装和运行，但只有：
+**Windows：只有胶囊。** 插件用自带的 `helper/island.ps1`（PowerShell + WPF，不编译、不下载任何程序）在主屏幕顶部居中显示一个置顶胶囊：状态符号、条目数、最要紧一条的标题。点一下会切到 Orca 并跳到那条。没有列表、预览、直接回答和快捷键。此外和 Linux 一样有：
 - Orca 状态栏里的摘要；
 - 「需要你」和失败时的系统通知（提醒强度不是「安静」时，完成也会通知）；
 - 状态栏里的开关按钮。
 
-Windows 和 Linux 还没有在实机上测试过，但代码已按平台处理：
+**Linux：没有小岛。** 只有上面三样。
+
+Linux 还没有在实机上测试过，Windows 上的胶囊由贡献者在 Windows 11 上试过；代码已按平台处理：
 - 默认 `orca` 命令行：macOS 用 Orca.app 自带的；Windows 用 `%LOCALAPPDATA%\Programs\Orca\resources\bin\orca.exe`；Linux 用 `orca-ide`。都可以用 `ORCA_CLI_COMMAND` 或[设置](#设置)里的「命令行工具 orca 的路径」覆盖。
 - 数据目录按平台解析（`ORCA_USER_DATA_PATH` 优先），所以也能直接发现新的 bot 事项；如果和 Orca 实际目录不一致，设置这个环境变量即可。
 - 跳到 bot 时，macOS 用 `open`，Linux 用 `xdg-open`，Windows 用 `cmd.exe` 的 `start` 打开 `orca://` 链接。
@@ -240,7 +242,7 @@ Windows 和 Linux 还没有在实机上测试过，但代码已按平台处理�
 
 **See which agents need you, at a glance.** A notch-style island for [Orca](https://orca.dev) on macOS. It tells you which agents are waiting on you and which finished or failed, and takes you straight to them.
 
-Windows and Linux are supported for basic use: status bar summaries, system notifications, jumps and session renaming. The native island UI is macOS-only for now.
+On Windows the plugin draws a pill at the top of the screen with its own PowerShell helper, plus status bar summaries, system notifications, jumps and session renaming. Linux gets those without the pill. The full island (list, peeks, answering) is macOS-only for now.
 
 Community plugin, not made or endorsed by the Orca team.
 
@@ -437,12 +439,14 @@ On first start the plugin compiles its small Swift helper on your Mac. This take
 
 **macOS 14+: everything.** The island (from the notch, or a pill at the top), the list, peeks, answering and the hotkey. Building the helper needs the Xcode command-line tools; without them you get the pill only (JXA).
 
-**Windows and Linux: no island.** The plugin installs and runs, but you only get:
+**Windows: the pill only.** `helper/island.ps1` (PowerShell + WPF, shipped with the plugin; nothing is compiled or downloaded) keeps a top-most pill at the top centre of the primary screen: the state mark, the number of rows and the title of the most urgent one. Clicking it brings Orca forward and jumps to that row. No list, peeks, answering or hotkey. On top of that come the three things Linux gets:
 - the summary in Orca's status bar;
 - system notifications for "needs you" and failures (and finished turns, unless 提醒强度 is 安静);
 - the on/off button in the status bar.
 
-Windows and Linux have not been tested on real machines yet, but the code now handles them by platform:
+**Linux: no island.** Only the three things above.
+
+Linux has not been tested on a real machine yet, and the Windows pill only by a contributor on Windows 11; the code handles them by platform:
 - Default `orca` CLI: Orca.app's bundled CLI on macOS, `%LOCALAPPDATA%\Programs\Orca\resources\bin\orca.exe` on Windows, and `orca-ide` on Linux. `ORCA_CLI_COMMAND` or 命令行工具 orca 的路径 (orcaCli) in [Settings](#settings) overrides it.
 - The data folder is resolved per platform (`ORCA_USER_DATA_PATH` wins), so new bot items are noticed there too; set that variable if the default differs from Orca's actual folder.
 - Bot links open with `open` on macOS, `xdg-open` on Linux and `cmd.exe`'s `start` on Windows.

@@ -34,6 +34,7 @@ sh tools/ci/run-tests.sh     # without Orca: worker-host tests are skipped (this
 - The state machine (`src/state.ts`) is pure and uses a fake clock, so most behaviour can be tested without timers or Orca.
 - The helper tests spawn the real Swift helper off-screen (`ISLAND_OFFSCREEN=1`). They need it compiled:
   `xcrun swiftc -O -o helper/bin/island-helper helper/island.swift`.
+- On Windows, `src/helper-ps.test.ts` spawns the real PowerShell helper the same way; there is nothing to build.
 
 ## Looking at the UI without real data
 

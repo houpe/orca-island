@@ -78,6 +78,7 @@ Bots that run on another computer are skipped.
 - **Single instance.** A `flock` lock file. A second helper exits with code 3.
 - **Capture.** `sharingType = .none` by default ("hide from capture").
 - `helper/island.jxa.js` is a reduced fallback (pill only) for Macs without the Xcode command-line tools.
+- `helper/island.ps1` is the Windows pill (PowerShell + WPF, nothing compiled): the same reduced pill, primary screen only. `worker.ts` picks it for every helper setting except `off`.
 
 ### Protocol (JSON Lines, one object per line, `v: 1`)
 

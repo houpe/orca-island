@@ -5,7 +5,7 @@
   "publisher": "houpe",
   "name": "Island for Orca",
   "version": "1.0.8",
-  "description": "A fork of Leo-Ni88/orca-island (MIT). macOS 14+: full notch-style island for Orca—see which agents need you, finished or failed at a glance, and jump straight to them. Windows/Linux: installable with status bar summaries, system notifications, bot/terminal jumps and session renaming (no native island UI yet). This fork adds a narrower pill, an animated running indicator, a 已完成 tab, session renaming and a direct-jump switch.",
+  "description": "A fork of Leo-Ni88/orca-island (MIT). macOS 14+: full notch-style island for Orca—see which agents need you, finished or failed at a glance, and jump straight to them. Windows: a pill at the top of the screen, drawn by a bundled PowerShell helper (nothing to compile), plus status bar summaries, system notifications, bot/terminal jumps and session renaming. Linux: the same without the pill. This fork adds a narrower pill, an animated running indicator, a 已完成 tab, session renaming and a direct-jump switch.",
   "author": {
     "name": "Leo-Ni88",
     "url": "https://github.com/Leo-Ni88"
@@ -154,7 +154,7 @@
       {
         "key": "helper",
         "title": "Island 程序",
-        "description": "用哪个原生程序绘制 Island。",
+        "description": "用哪个原生程序绘制 Island。Windows 上除「关闭」外都用插件自带的 PowerShell 胶囊。",
         "type": "string",
         "default": "swift",
         "enum": [
