@@ -143,11 +143,12 @@ Windows 和 Linux 上也能安装运行：提供状态栏摘要、系统通知�
 - **emoji 项目图标永远不更新。** 原来只认图片图标。
 - **在 Orca 里改了项目图标，小岛不变。** 现在打开小岛即刷新。
 - **设置页的下拉选项点不到。** 展开的选项原来浮在下面的卡片之上、被后面的卡片盖住，像「右侧边栏」这样的靠下选项点了没反应。现在下拉直接在当前行下方展开并把后面的内容往下推，每个选项都能点到。
+- **有子 agent 运行时会被误判成已完成。** Orca 的顶层状态已经汇总了子 agent 的工作；小岛原来优先看主 agent 状态，主 agent 一结束就把还在跑子 agent 的会话标成完成。现在按顶层聚合状态判断，主 agent 只提供最终结果，子 agent 跑完才结束；重新运行的会话也会先从「已完成」移出，等这次结束再回来。
 
 **测试和文档**
 
 - 自动化测试从 173 条加到 195 条，新增覆盖：无 `mainAgent` 的终端 agent 同步、已读完成项不压过运行中、直接跳转开关、在设置面板里重命名、关掉小岛时不会留下半改名的行、运行中指示器确实在转、⏻ 和 ⚙ 图标大小一致、空闲时是否显示小岛、运行中的行按终端 id 保留、被误删的行会重新补回来、已完成页签只列结束过的会话且 × 和「清空已完成」会移除它们、设置可以从小岛里改且非法值被拒、会话消失后的已完成行仍能跳回它的终端、终端已关闭的行不再猜错，以及 Windows/Linux 的 CLI 路径、数据目录、环境变量、链接打开和 `.cmd` 安全启动。
-- README 改成中文在前、英文在后；收起状态、列表、行操作和设置面板的截图已换成新界面，封面、动图和预览/详情等截图仍是上游的旧界面；多屏按屏设置与侧边栏新增 3 条测试，`orca plugin test .` 198/198 通过；版本号 1.1.2。
+- README 改成中文在前、英文在后；收起状态、列表、行操作和设置面板的截图已换成新界面，封面、动图和预览/详情等截图仍是上游的旧界面；多屏按屏设置、侧边栏与子 agent 状态修复新增 5 条测试，`orca plugin test .` 200/200 通过；版本号 1.1.3。
 
 ## 安装
 
@@ -404,11 +405,12 @@ Against upstream (`0f4bf02`) this fork changes 14 text files and 18 images, abou
 - **Emoji project icons never updated** (only image icons were read).
 - **A project icon changed in Orca did not refresh** until the island reopened.
 - **Dropdown options in the settings panel could not be clicked.** The open list floated above the next card and was swallowed by it, so lower choices such as 右侧边栏 did nothing when clicked. Options now expand inline under their row and push the content below down.
+- **A session with a running subagent was marked done early.** Orca's top-level state already aggregates subagent work; the island preferred the lead agent's state, so it finished a session as soon as the lead stopped while a child was still running. The top-level aggregate state now drives the row, and the lead only supplies the final outcome; a session that runs again also leaves 已完成 until it finishes.
 
 **Tests and docs**
 
 - Automated tests grew from 173 to 195: seeding a terminal agent without `mainAgent`, a read finished row not outranking working rows, the direct-jump switch, renaming from the settings panel, no half-renamed row after closing the island, a working indicator that really rotates, the idle pill switch, a running row kept by its terminal id, a removed row that is re-seeded, equal optical size of ⏻ and ⚙, settings written from the island with bad values refused, a finished row that still lands on its terminal after its session left, a closed terminal that is never guessed, and the Windows/Linux CLI path, data folder, environment, link opener and safe `.cmd` launcher.
-- README is Chinese first with English after it; the pill, list, row-action and settings screenshots show the new UI, while the cover, GIFs and peek/detail screenshots are still the upstream ones; The multi-display and sidebar work adds 3 tests (198/198 with `orca plugin test .`); version 1.1.2.
+- README is Chinese first with English after it; the pill, list, row-action and settings screenshots show the new UI, while the cover, GIFs and peek/detail screenshots are still the upstream ones; The multi-display, sidebar and subagent-state fixes add 5 tests (200/200 with `orca plugin test .`); version 1.1.3.
 
 ![The list](docs/screenshots/list.png)
 

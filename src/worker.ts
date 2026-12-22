@@ -165,15 +165,12 @@ type AgentEvent = PluginEvents['agent.status.changed']
 
 /** Simple mapping used by the recorder and tests; the live mapping is SessionStore. */
 export function islandState(e: AgentEvent): { state: string; outcome?: string } {
-  const main = e.mainAgent
-  const st = main?.state ?? e.state
-  if (e.state === 'blocked') return { state: 'blocked' }
-  if (st === 'done') {
-    const o = main?.outcome
+  if (e.state === 'done') {
+    const o = e.mainAgent?.outcome
     if (o === 'failure' || o === 'interruption') return { state: 'failed', outcome: o }
     return { state: 'done', outcome: o }
   }
-  return { state: st }
+  return { state: e.state }
 }
 
 export { itemIdOf as itemId } from './state'

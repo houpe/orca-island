@@ -41,6 +41,7 @@ Items are keyed by session (`s:<sessionId>`, else `p:<paneKey>`). Rules learned 
 | `done` before any `working` | ignored | Every new session starts with a spurious `done` |
 | `working` | counts only | Cancels a pending done or needs-you, which absorbs waiting↔working flicker |
 
+- **Aggregate state.** Orca's top-level `state` includes subagent work and drives the row; `mainAgent` only supplies the final outcome. A lead that is `done` while a child is still working keeps the session `working`.
 - **Deduplication.** Frames are deduped on `(state, stateStartedAt, outcome)`, and older frames are dropped.
 - **Batching.** Alerts within 2.5 s are batched into one peek. Needs-you goes out at once.
 

@@ -494,6 +494,43 @@ test('opencode shape (no mainAgent): top-level state + receivedAt drive the mach
   assert.ok(h.items.get('s:ses_x')!.stateSince - h.items.get('s:ses_x')!.startedAt >= 150_000)
 })
 
+test('a running subagent keeps the session working after the lead finishes', () => {
+  const h = setup()
+  turn(h, 'p1', 30_000)
+  const mainDoneAt = h.clock.t
+  const base = { workspaceId: 'p::/ws', workspaceListId: 'identity:ws', paneKey: 'p1', terminalId: 'term-p1', title: 'subagent work', sessionId: 's-p1' }
+  // Orca's aggregate state stays working while mainAgent is done and a child is still running.
+  h.store.onAgentEvent({ ...base, state: 'working', receivedAt: h.clock.t, mainAgent: { state: 'done', outcome: 'success', stateStartedAt: mainDoneAt } })
+  h.clock.advance(4_000)
+  assert.equal(h.items.get('s:s-p1')?.state, 'working')
+  assert.equal(h.alerts.length, 0)
+  assert.equal(h.store.history().length, 0)
+  // Only the aggregate done, after the child finishes, completes the session.
+  h.store.onAgentEvent({ ...base, state: 'done', receivedAt: h.clock.t, mainAgent: { state: 'done', outcome: 'success', stateStartedAt: mainDoneAt } })
+  h.clock.advance(3_000)
+  assert.equal(h.items.get('s:s-p1')?.state, 'done')
+  assert.equal(h.store.history().length, 1)
+  // Starting a new turn removes the old 已完成 entry until it finishes again.
+  h.emit('p1', 'working')
+  assert.equal(h.store.history().length, 0)
+})
+
+test('restoring a working session drops its stale finished entry', () => {
+  const h = setup()
+  turn(h, 'p1', 30_000)
+  h.emit('p1', 'done')
+  h.clock.advance(6_000)
+  const stale = JSON.parse(JSON.stringify(h.store.history()))
+  h.emit('p1', 'working')
+  const working = JSON.parse(JSON.stringify(h.store.snapshot()))
+  assert.equal(h.store.history().length, 0)
+  const h2 = setup()
+  h2.store.restore(working)
+  h2.store.restoreHistory(stale)
+  assert.equal(h2.items.size, 1)
+  assert.equal(h2.store.history().length, 0)
+})
+
 test('a closed terminal takes its row with it, even a needs-you one', () => {
   const h = setup()
   turn(h, 'a', 10_000)

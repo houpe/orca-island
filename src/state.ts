@@ -268,11 +268,11 @@ export class SessionStore {
     const title = raw.title || info.title
     this.paneInfo.set(raw.paneKey, { terminalId, title })
 
-    const state: RawState = raw.mainAgent?.state ?? raw.state
-    // a sub-agent blocked while mainAgent is not still needs you.
-    const effective: RawState = raw.state === 'blocked' ? 'blocked' : state
+    // Orca's top-level state is the aggregate: a finished lead with a running subagent stays
+    // working. mainAgent only carries the lead's state and the final outcome.
+    const effective: RawState = raw.state
     const startedAt = raw.mainAgent?.stateStartedAt ?? raw.receivedAt
-    const outcome = raw.mainAgent?.outcome
+    const outcome = effective === 'done' ? raw.mainAgent?.outcome : undefined
     const id = itemIdOf(raw)
 
     // The same session seeded or persisted under another key (no paneKey/sessionId yet): move it.
@@ -341,6 +341,7 @@ export class SessionStore {
   private toWorking(s: Session, startedAt: number): void {
     this.cancelPending(s) // a done/needs_you still inside its stable window is discarded
     this.cancelRealert(s)
+    this.forgetHistory([s.id]) // a session running again is not in 已完成
     const continuing = s.visible && (s.state === 'working' || s.state === 'needs_you')
     // After a permission answer the same turn goes on; anything else starts a new turn.
     if (!continuing) s.startedAt = startedAt
@@ -351,6 +352,7 @@ export class SessionStore {
 
   private toNeedsYou(s: Session, startedAt: number): void {
     if (!s.seenWorking) return // idle prompt before any work
+    this.forgetHistory([s.id]) // active again, so no longer in 已完成
     if (s.state === 'needs_you' && !s.pending) return
     this.cancelPending(s)
     s.pending = {
@@ -496,7 +498,10 @@ export class SessionStore {
         h.workspaceListId = s.workspaceListId ?? undefined
       }
     }
-    this.finishedLog = kept
+    this.finishedLog = kept.filter((h) => {
+      const s = this.sessions.get(h.id)
+      return !s || !s.visible || FINISHED.has(s.state)
+    })
   }
 
   // ---------------------------------------------------------------- alerts
