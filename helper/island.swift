@@ -653,7 +653,7 @@ struct IslandView: View {
             if let t = t {
                 icon(t.state, t.id, size: 13)
                 countText(n, t)
-                if working > 0 && t.state != "working" { workingMark(working) }
+                if working > 0 && t.state != "working" { sidebarWorking(working) }
             } else { idleGear }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -670,6 +670,13 @@ struct IslandView: View {
     func ageText(_ t: Item) -> some View {
         Text(t.state == "working" ? ago(t.startedAt) : t.state == "needs_you" ? "等待 \(ago(t.stateSince))" : ago(t.stateSince))
             .font(.system(size: 11, weight: .medium)).monospacedDigit().foregroundColor(.white.opacity(0.5)).fixedSize()
+    }
+
+    func sidebarWorking(_ working: Int) -> some View {
+        VStack(spacing: 1) {
+            Spinner(size: 9)
+            Text("\(working)").font(.system(size: 10, weight: .medium)).monospacedDigit()
+        }.foregroundColor(.white.opacity(0.5)).fixedSize().help(countNoun("working", working))
     }
 
     func workingMark(_ working: Int) -> some View {
